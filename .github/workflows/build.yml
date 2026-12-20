@@ -6,7 +6,7 @@ on:
       source_url:
         description: "Project Horizon source ZIP URL"
         required: false
-        default: "https://aka.doubaocdn.com/s/TtgjdyBCOG"
+        default: "https://aka.doubaocdn.com/s/5Jh3bPhpYd"
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 30
 
     env:
-      SOURCE_ZIP_URL: ${{ github.event.inputs.source_url || 'https://aka.doubaocdn.com/s/TtgjdyBCOG' }}
+      SOURCE_ZIP_URL: ${{ github.event.inputs.source_url || 'https://aka.doubaocdn.com/s/5Jh3bPhpYd' }}
 
     steps:
       - name: Download and extract Project Horizon source
