@@ -1,0 +1,75 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: macOS Xcode Build
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Download Project Horizon source
+        run: |
+          set -euo pipefail
+          curl -L --fail -o horizon.zip "https://aka.doubaocdn.com/s/liwKXreJVA"
+          unzip -q horizon.zip
+          rm horizon.zip
+          ls -la
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ProjectHorizonV14.xcodeproj \
+            -scheme ProjectHorizon \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/ProjectHorizon.app"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "未找到 ProjectHorizon.app"
+            find build/DerivedData/Build/Products -maxdepth 4 -name "*.app" -type d || true
+            exit 1
+          fi
+
+          rm -rf Payload
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -q -r ProjectHorizon-unsigned.ipa Payload
+          ls -lh ProjectHorizon-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProjectHorizon-IPA
+          path: ProjectHorizon-unsigned.ipa
+          retention-days: 14
+
+      - name: Upload failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            build/DerivedData/Logs
+            ~/Library/Logs/DiagnosticReports
+          if-no-files-found: ignore
+          retention-days: 7
