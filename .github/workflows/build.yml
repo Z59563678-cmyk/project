@@ -13,7 +13,7 @@ jobs:
       - name: Download Project Horizon source
         run: |
           set -euo pipefail
-          curl -L --fail -o horizon.zip "https://p3-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/e67cd8087308484480f44825d2427478.zip?lk3s=8e244e95&rcl=20261220103012030147048FE8BC059769&rrcfp=f512b60b&x-expires=1799030002&x-signature=caF%2FDVC5oIFd1MIfmXNl%2Fze%2B4d8%3D"
+          curl -L --fail -o horizon.zip "https://aka.doubaocdn.com/s/089jREZp86"
           unzip -q horizon.zip
           rm horizon.zip
           ls -la
