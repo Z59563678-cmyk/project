@@ -16,7 +16,7 @@ permissions:
 jobs:
   build:
     name: macOS Xcode Build
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 30
 
     env:
