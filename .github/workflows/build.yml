@@ -1,12 +1,14 @@
 name: Build IPA
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       source_url:
-        description: "Project Horizon REALISTIC_PERF source ZIP URL"
+        description: "Project Horizon source ZIP URL"
         required: false
-        default: "https://aka.doubaocdn.com/s/nSAd5XShAA"
+        default: "https://aka.doubaocdn.com/s/eWAYWsYgWP"
 
 permissions:
   contents: read
@@ -18,7 +20,7 @@ jobs:
     timeout-minutes: 30
 
     env:
-      SOURCE_ZIP_URL: ${{ github.event.inputs.source_url || 'https://aka.doubaocdn.com/s/nSAd5XShAA' }}
+      SOURCE_ZIP_URL: ${{ github.event.inputs.source_url || 'https://aka.doubaocdn.com/s/eWAYWsYgWP' }}
 
     steps:
       - name: Download and extract source
@@ -86,22 +88,22 @@ jobs:
           rm -rf Payload
           mkdir Payload
           cp -R "$APP_PATH" Payload/
-          zip -q -r ProjectHorizonV16-unsigned.ipa Payload
-          ls -lh ProjectHorizonV16-unsigned.ipa
+          zip -q -r ProjectHorizonV17-unsigned.ipa Payload
+          ls -lh ProjectHorizonV17-unsigned.ipa
 
       - name: Upload IPA artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ProjectHorizonV16-IPA
-          path: ProjectHorizonV16-unsigned.ipa
+          name: ProjectHorizonV17-IPA
+          path: ProjectHorizonV17-unsigned.ipa
           retention-days: 14
 
       - name: Upload Xcode build log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ProjectHorizonV16-xcodebuild-log
+          name: ProjectHorizonV17-xcodebuild-log
           path: xcodebuild.log
           if-no-files-found: ignore
           retention-days: 14
@@ -110,7 +112,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: ProjectHorizonV16-failure-logs
+          name: ProjectHorizonV17-failure-logs
           path: |
             build/DerivedData/Logs
             ~/Library/Logs/DiagnosticReports
